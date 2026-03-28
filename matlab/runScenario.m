@@ -1,10 +1,10 @@
 function runScenario(scenarioRelPath, scriptName)
 %RUNSCENARIO Run GA.m or ESearch.m from a scenario folder under the repo root.
 %
-%   runScenario()  uses default: Meta CAB / n=10 Hub=2 / GA.m
-%   runScenario(fullfile('Meta CAB','n=10 Hub=2'))
-%   runScenario(fullfile('ES CAB','n=10 Hub=2'))   % runs ESearch.m
-%   runScenario(fullfile('Meta CAB','n=10 Hub=2'), 'GA')
+%   runScenario()  uses default: legacy/Meta CAB / n=10 Hub=2 / GA.m
+%   runScenario(fullfile('legacy','Meta CAB','n=10 Hub=2'))
+%   runScenario(fullfile('legacy','ES CAB','n=10 Hub=2'))   % runs ESearch.m
+%   runScenario(fullfile('legacy','Meta CAB','n=10 Hub=2'), 'GA')
 %
 % The working directory is temporarily switched to the scenario folder so
 % local scripts resolve each other as in the original layout.
@@ -12,7 +12,7 @@ function runScenario(scenarioRelPath, scriptName)
 % Compatible with MATLAB R2016a+.
 
 if nargin < 1 || isempty(scenarioRelPath)
-    scenarioRelPath = fullfile('Meta CAB', 'n=10 Hub=2');
+    scenarioRelPath = fullfile('legacy', 'Meta CAB', 'n=10 Hub=2');
 end
 if nargin < 2
     scriptName = [];
@@ -20,6 +20,8 @@ end
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
+addpath(here);
+addpath(fullfile(here, 'qla'));
 target = fullfile(root, scenarioRelPath);
 
 if exist(target, 'dir') ~= 7

@@ -7,11 +7,17 @@ function scenarios = listScenarios()
 
 here = fileparts(mfilename('fullpath'));
 root = fileparts(here);
+addpath(here);
+addpath(fullfile(here, 'qla'));
 scenarios = {};
 branches = {'Meta CAB', 'AP Meta', 'ES CAB'};
+legacyRoot = fullfile(root, 'legacy');
+if exist(legacyRoot, 'dir') ~= 7
+    error('qla:NoLegacy', 'Missing legacy/ folder at %s', legacyRoot);
+end
 
 for bi = 1:numel(branches)
-    bpath = fullfile(root, branches{bi});
+    bpath = fullfile(legacyRoot, branches{bi});
     if exist(bpath, 'dir') ~= 7
         continue
     end
@@ -38,7 +44,7 @@ fprintf('Available scenarios (%d):\n', numel(scenarios));
 for k = 1:numel(scenarios)
     fprintf('  %s\n', scenarios{k});
 end
-fprintf('\nExample:\n  runScenario(fullfile(''Meta CAB'',''n=10 Hub=2''))\n');
+fprintf('\nExample:\n  runScenario(fullfile(''legacy'',''Meta CAB'',''n=10 Hub=2''))\n');
 
 end
 

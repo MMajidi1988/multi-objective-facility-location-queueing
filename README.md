@@ -6,48 +6,60 @@ This work was carried out around **2016** (MATLAB R2016a, M.Sc. thesis). Years l
 
 MATLAB implementation from an M.Sc. thesis (Industrial Engineering — systems management & productivity): a **multi-objective location–allocation** model on a network with **queueing** (congestion and balking), **environmental** (pollution-related) costs, **goal programming** to scalarize objectives, **complete enumeration** for small instances, and a **genetic algorithm** for larger ones.
 
-**Original environment:** MATLAB R2016a (per thesis). The helpers in `matlab/` use only APIs available in R2016a and later.
+**Original environment:** MATLAB R2016a (per thesis). Entry scripts and `matlab/qla/` are written for **R2016a+** (no `isfolder`; compatible `regexp` usage).
 
 ## Repository layout
 
 | Path | Role |
 |------|------|
-| `Meta CAB/` | Genetic algorithm experiments; each subfolder `n=<nodes> Hub=<hubs>` is a self-contained scenario (`GA.m` + helpers). |
-| `AP Meta/` | Alternate GA scenarios using coordinate-based distances (`Cposition` in `GA.m`). |
-| `ES CAB/` | Small instances: exhaustive-style search (`ESearch.m` + helpers). |
-| `matlab/` | Entry helpers: `runScenario`, `listScenarios` (no change to numerical behavior of legacy scripts). |
-| [`thesis.pdf`](thesis.pdf) | Full thesis as PDF (same document as the original defense; cite if you reuse the work). |
+| `legacy/Meta CAB/` | GA scenarios with a fixed **distance matrix** (thesis-style). |
+| `legacy/AP Meta/` | GA scenarios with **coordinates** (`Cposition` in `main2.m`); distances are built with `qla_distancesFromXY`. |
+| `legacy/ES CAB/` | Small instances: exhaustive-style search (`ESearch.m` + helpers; still calls local `main2.m`). |
+| `matlab/qla/` | **Refactored core:** scenario parsing from each folder’s `main2.m`, `qla_evaluatePopulation` (replaces duplicated `main1`/`main2` logic), `qla_initPopulation`, path bootstrap. |
+| `matlab/` | `runScenario`, `listScenarios` — add `matlab/` and `matlab/qla` to the path and run from repo context. |
+| [`thesis.pdf`](thesis.pdf) | Full thesis PDF (cite if you reuse the work). |
 
-Each scenario folder is **self-contained**: `NC`, `s`, `Distance` (or coordinates), and GA parameters are duplicated inside its `.m` files by design. This matches the original thesis structure.
+### What changed in the refactor
+
+- **Single fitness implementation:** `qla_evaluatePopulation` reproduces the outputs of legacy `main2.m` (including goal programming) while reading numeric data from `main2.m` in the same folder (`NC`, `s`, `landa`, `mo`, `Distance` or `Cposition`, `Hubdemand`, `maxc*`, weights, and \(D_1,D_2,D_3\) normalization bounds).
+- **Single initializer:** `CreateInitialPopulation.m` in each GA scenario is now a thin wrapper around `qla_initPopulation`.
+- **GA scripts** (`GA.m`) still contain the original crossover/mutation/search structure (thesis-specific and \(s\)-dependent), but call the unified fitness layer instead of local `main1`/`main2`.
+- **Bootstrap:** if you `cd` into `legacy/.../n=* Hub=*` and run `GA`, `qla_bootstrapPathIfNeeded` walks upward to find `matlab/qla/` and adds it to the path. Alternatively, always use `runScenario` from `matlab/`.
 
 ## Quick start (MATLAB)
 
-1. Open MATLAB and set the **current folder** to the `matlab` directory inside this repository (or add `matlab` to the path).
+1. Open MATLAB and set the **current folder** to the `matlab` directory (or `addpath` to `matlab` and `matlab/qla`).
 2. List runnable scenario folders:
 
    ```matlab
    listScenarios
    ```
 
-3. Run one scenario (changes the working directory to that folder, then runs `GA.m` or `ESearch.m`):
+3. Run one scenario:
 
    ```matlab
-   runScenario(fullfile('Meta CAB', 'n=10 Hub=2'))
+   runScenario(fullfile('legacy', 'Meta CAB', 'n=10 Hub=2'))
    ```
 
-   For an exhaustive search example:
+   Exhaustive search example:
 
    ```matlab
-   runScenario(fullfile('ES CAB', 'n=10 Hub=2'))
+   runScenario(fullfile('legacy', 'ES CAB', 'n=10 Hub=2'))
    ```
 
-4. To run manually without helpers: **change the current folder** to the desired `n=... Hub=...` directory and execute `GA` or `ESearch` in the Command Window so that script scope and paths stay consistent.
+4. **API (programmatic):** after `addpath` to `matlab` and `matlab/qla`:
+
+   ```matlab
+   scen = qla_loadScenarioFromFolder(fullfile(pwd, 'legacy', 'Meta CAB', 'n=10 Hub=2'));
+   [pop, Hub] = qla_initPopulation(scen, 10);
+   [ff, f1, f2, f3, D1, D2, D3] = qla_evaluatePopulation(pop, Hub, scen);
+   ```
 
 ## Method summary
 
-- **Objectives (after goal programming):** minimize worst-case queue proxy, pollution cost on customer–facility flows, and lost customers (balking).
-- **Queueing:** finite-capacity / balking-style structure as developed in the thesis (see document for full notation).
-- **Validation:** small sizes vs enumeration (`ES CAB`); larger sizes via GA (`Meta CAB`, `AP Meta`).
+- **Objectives (after goal programming):** worst-case queue proxy, pollution cost on customer–facility flows, and lost demand (balking).
+- **Queueing:** finite-capacity structure as in the thesis (see PDF).
+- **Validation:** small sizes vs enumeration (`legacy/ES CAB`); larger sizes via GA (`legacy/Meta CAB`, `legacy/AP Meta`).
 
 ## Thesis and attribution
 
@@ -55,7 +67,7 @@ If you use this code or idea publicly, cite the thesis (author: **Seyed Mohammad
 
 ## University rights
 
-The thesis front matter states that certain rights may belong to the university. If you mirror or redistribute the **PDF**, respect those terms and your own institution’s rules. The **MIT License** in [`LICENSE`](LICENSE) applies to the **MATLAB code** in this repository, not to a re-licensing of the thesis text itself.
+The thesis front matter states that certain rights may belong to the university. If you mirror or redistribute the **PDF**, respect those terms and your own institution’s rules. The **MIT License** in [`LICENSE`](LICENSE) applies to the **MATLAB code** in this repository, not to re-licensing the thesis text itself.
 
 ## License
 
