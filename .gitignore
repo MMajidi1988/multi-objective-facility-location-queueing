@@ -1,0 +1,24 @@
+# MATLAB
+*.asv
+*.m~
+*.autosave
+*.slxc
+slprj/
+sccprj/
+codegen/
+*.mlappinstall
+*.mltbx
+resources/project/
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Python / tooling (if used later)
+__pycache__/
+*.pyc
+.venv/
