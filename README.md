@@ -12,7 +12,8 @@ MATLAB implementation from an M.Sc. thesis (Industrial Engineering — systems m
 | `AP Meta/` | Alternate GA scenarios using coordinate-based distances (`Cposition` in `GA.m`). |
 | `ES CAB/` | Small instances: exhaustive-style search (`ESearch.m` + helpers). |
 | `matlab/` | Entry helpers: `runScenario`, `listScenarios` (no change to numerical behavior of legacy scripts). |
-| `final thesis ended.docx` | Thesis manuscript (check university policy before redistributing publicly). |
+
+The thesis manuscript is **not** included in this repository (see university policy and citation below).
 
 Each scenario folder is **self-contained**: `NC`, `s`, `Distance` (or coordinates), and GA parameters are duplicated inside its `.m` files by design. This matches the original thesis structure.
 

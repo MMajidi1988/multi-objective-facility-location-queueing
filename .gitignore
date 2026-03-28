@@ -2,6 +2,14 @@
 *.asv
 *.m~
 *.autosave
+
+# Manuscripts & binary assets (keep thesis/working notes outside the repo)
+*.docx
+*.bmp
+*.jpg
+*.jpeg
+*.png
+*.fig
 *.slxc
 slprj/
 sccprj/
